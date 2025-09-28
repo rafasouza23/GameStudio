@@ -1,0 +1,955 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GameStudio - Sua Loja de Jogos Digitais</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.52/Tone.js"></script>
+    <style>
+        /* Estilos Gerais */
+        body {
+            font-family: 'Arial', sans-serif;
+            margin: 0;
+            background-color: #1a1a1a;
+            color: #f0f0f0;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        h1, h2 {
+            color: #fff;
+        }
+
+        a {
+            text-decoration: none;
+            color: #f0f0f0;
+        }
+
+        /* Header e Navegação */
+        header {
+            background-color: #0d0d0d;
+            padding: 10px 0;
+            border-bottom: 3px solid #333;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        header .container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+        }
+
+        .logo h1 {
+            margin: 0;
+            font-size: 2em;
+            color: #4CAF50;
+        }
+
+        .logo-img {
+            height: 40px;
+            margin-right: 10px;
+            vertical-align: middle;
+        }
+
+        header nav ul {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            align-items: center;
+        }
+
+        header nav ul li {
+            margin-left: 25px;
+        }
+
+        header nav ul li a {
+            font-weight: bold;
+            transition: color 0.3s ease;
+        }
+
+        header nav ul li a:hover {
+            color: #4CAF50;
+        }
+
+        .btn-login a {
+            background-color: #4CAF50;
+            padding: 8px 15px;
+            border-radius: 5px;
+            color: #fff;
+            transition: background-color 0.3s ease;
+        }
+
+        .btn-login a:hover {
+            background-color: #5cb85c;
+        }
+        
+        #logout-button {
+            background-color: #e53935;
+            color: #fff;
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            display: none;
+        }
+        
+        #login-status:hover #logout-button {
+            display: block;
+        }
+
+        #user-greeting {
+            color: #4CAF50;
+            font-weight: bold;
+            font-size: 1.1em;
+            white-space: nowrap;
+            display: none;
+        }
+        
+        #user-greeting.active {
+            display: block;
+        }
+
+        /* Animação do Carrinho */
+        #cart-icon {
+            font-size: 1.5em;
+            color: #f0f0f0;
+        }
+        
+        .cart-icon-container {
+            position: relative;
+            cursor: pointer;
+        }
+
+        @keyframes shake {
+            0% { transform: rotate(0deg); }
+            25% { transform: rotate(5deg); }
+            50% { transform: rotate(-5deg); }
+            75% { transform: rotate(5deg); }
+            100% { transform: rotate(0deg); }
+        }
+
+        .cart-shake {
+            animation: shake 0.5s ease-in-out;
+        }
+
+        #cart-count {
+            position: absolute;
+            top: -8px;
+            right: -10px;
+            background-color: #e53935;
+            color: white;
+            font-size: 0.8em;
+            border-radius: 50%;
+            padding: 2px 6px;
+        }
+
+        /* Carrinho e Biblioteca Pop-ups */
+        .popup {
+            position: fixed;
+            top: 65px;
+            right: 20px;
+            width: 300px;
+            background-color: #2c2c2c;
+            border: 1px solid #444;
+            border-radius: 8px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.5);
+            z-index: 1001;
+            padding: 15px;
+            display: none;
+            flex-direction: column;
+        }
+
+        .popup.visible {
+            display: flex;
+        }
+        
+        .popup .popup-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #444;
+            padding-bottom: 10px;
+            margin-bottom: 10px;
+        }
+
+        .popup .close-btn {
+            background: none;
+            border: none;
+            color: #f0f0f0;
+            font-size: 1.5em;
+            cursor: pointer;
+        }
+
+        .popup .item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px dashed #444;
+        }
+
+        .popup .item:last-child {
+            border-bottom: none;
+        }
+
+        .popup .item p {
+            margin: 0;
+        }
+        
+        .empty-message {
+            text-align: center;
+            color: #aaa;
+            font-style: italic;
+        }
+
+        .remove-item {
+            background: none;
+            border: none;
+            color: #e53935;
+            cursor: pointer;
+            font-size: 1.2em;
+        }
+        .cart-footer {
+            padding-top: 10px;
+            margin-top: 10px;
+            border-top: 1px solid #444;
+            text-align: right;
+        }
+        .btn-checkout {
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+
+        .library-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid #444;
+        }
+        .library-item p {
+            margin: 0;
+        }
+
+        section.hidden {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 1s ease-out, transform 1s ease-out;
+        }
+
+        section.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        section {
+            padding: 60px 0;
+        }
+
+        section h2 {
+            text-align: center;
+            font-size: 2.5em;
+            margin-bottom: 20px;
+        }
+
+        .banner {
+            padding: 0;
+            position: relative;
+            height: 450px;
+            overflow: hidden;
+        }
+
+        .banner img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            filter: brightness(50%);
+            position: absolute;
+            top: 0;
+            left: 0;
+        }
+
+        .banner-content {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+            color: #fff;
+            z-index: 1;
+        }
+
+        .banner-content h2 {
+            font-size: 3.5em;
+            margin-bottom: 10px;
+        }
+
+        .banner-content p {
+            font-size: 1.2em;
+        }
+
+        #catalogo {
+            background-color: #212121;
+        }
+
+        .games-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 30px;
+        }
+
+        .game-card {
+            background-color: #2c2c2c;
+            border-radius: 10px;
+            overflow: hidden;
+            text-align: center;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.5);
+            transition: transform 0.3s ease;
+        }
+
+        .game-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .game-card img {
+            width: 100%;
+            height: 250px;
+            object-fit: cover;
+            cursor: pointer;
+        }
+
+        .game-card h3 {
+            margin: 15px 0 5px;
+        }
+
+        .game-card .price {
+            font-size: 1.2em;
+            color: #4CAF50;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+
+        .game-card .btn-add {
+            background-color: #4CAF50;
+            color: #fff;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1em;
+            margin-bottom: 15px;
+            transition: background-color 0.3s ease, transform 0.2s ease;
+        }
+        
+        .game-card .btn-add:hover {
+            background-color: #5cb85c;
+            transform: scale(1.05);
+        }
+
+        .game-card .btn-add:disabled {
+            background-color: #555;
+            color: #999;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-add.in-library {
+            background-color: #444;
+            cursor: not-allowed;
+            color: #aaa;
+        }
+        .btn-add.in-library:hover {
+            background-color: #444;
+            transform: none;
+        }
+
+        footer {
+            background-color: #0d0d0d;
+            text-align: center;
+            padding: 20px 0;
+            border-top: 3px solid #333;
+        }
+        
+        #login-popup {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.8);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1002;
+            transition: opacity 0.3s ease;
+        }
+
+        #login-popup.hidden-popup {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .login-content {
+            background-color: #2c2c2c;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.5);
+            width: 350px;
+            text-align: center;
+            position: relative;
+        }
+
+        .login-content h2 { color: #fff; margin-bottom: 20px; }
+        .login-content form { display: flex; flex-direction: column; }
+        .login-content label { align-self: flex-start; margin-bottom: 5px; color: #ccc; }
+        .login-content input { padding: 10px; margin-bottom: 15px; border: 1px solid #444; border-radius: 5px; background-color: #1a1a1a; color: #fff; }
+
+        .btn-submit {
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: bold;
+            transition: background-color 0.3s ease;
+        }
+
+        .btn-submit:hover { background-color: #5cb85c; }
+        #close-login { position: absolute; top: 10px; right: 15px; font-size: 2em; color: #fff; cursor: pointer; }
+
+        #game-detail-page {
+            padding: 60px 0;
+            min-height: 80vh;
+            background-color: #1a1a1a;
+            display: none;
+        }
+
+        #game-detail-page.active { display: block; }
+        .game-title-bar { background-color: #0d0d0d; padding: 15px 20px; margin: 0 -20px 30px; display: flex; justify-content: space-between; align-items: center; }
+        .game-title-bar h2 { margin: 0; font-size: 1.8em; text-align: left; color: #fff; font-weight: 300; }
+        #back-to-home-btn { background-color: #333; padding: 8px 15px; border-radius: 5px; color: #fff; font-weight: normal; transition: background-color 0.3s; }
+        #back-to-home-btn:hover { background-color: #555; }
+        .game-content-layout { display: grid; grid-template-columns: 2fr 1fr; gap: 30px; }
+        .game-media-section { display: flex; flex-direction: column; }
+        .main-cover-image, .video-container { width: 100%; height: auto; border-radius: 5px; overflow: hidden; margin-bottom: 20px; box-shadow: 0 4px 10px rgba(0, 0, 0, 0.4); }
+        .main-cover-image img { width: 100%; display: block; }
+        .video-container { position: relative; padding-bottom: 56.25%; height: 0; background: #000; margin-bottom: 30px; }
+        .video-container iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: 0; }
+        .game-description { background-color: #2c2c2c; padding: 20px; border-radius: 5px; box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3); margin-bottom: 30px; }
+        .game-description h3 { color: #4CAF50; margin-top: 0; border-bottom: 1px solid #444; padding-bottom: 10px; margin-bottom: 15px; }
+        .game-description p { line-height: 1.6; }
+        .game-sidebar { display: flex; flex-direction: column; gap: 20px; }
+        .info-box { background-color: #2c2c2c; padding: 15px; border-radius: 5px; font-size: 0.95em; }
+        .info-box p { margin: 5px 0; border-bottom: 1px dashed #444; padding-bottom: 5px; }
+        .info-box p:last-child { border-bottom: none; padding-bottom: 0; }
+        .info-box strong { color: #4CAF50; }
+        .purchase-box { background-color: #252525; padding: 20px; border-radius: 5px; text-align: center; }
+        .purchase-box h4 { font-size: 1.4em; margin: 0 0 15px; color: #fff; }
+        .price-display { font-size: 1.8em; font-weight: bold; color: #4CAF50; margin-bottom: 15px; display: block; }
+        .purchase-box .btn-add { width: 100%; padding: 15px 0; font-size: 1.1em; margin-bottom: 10px; }
+        .requirements { background-color: #2c2c2c; padding: 20px; border-radius: 10px; box-shadow: 0 4px 8px rgba(0, 0, 0, 0.5); }
+        .requirements h3 { color: #4CAF50; border-bottom: 2px solid #333; padding-bottom: 10px; margin-bottom: 20px; }
+        .requirements-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; text-align: left; }
+        .req-block { padding: 15px; background-color: #333; border-radius: 5px; }
+        .req-block h4 { color: #fff; margin-top: 0; border-bottom: 1px solid #555; padding-bottom: 5px; }
+        .req-block p { margin: 5px 0; font-size: 0.9em; }
+        
+        @media (max-width: 900px) {
+            .game-content-layout { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="container">
+            <a href="#" class="logo" onclick="window.location.reload()">
+                <img src="img/Design sem nome.png" alt="Logo Gamer" class="logo-img" onerror="this.onerror=null;this.src='https://placehold.co/40x40/2c2c2c/ffffff?text=Logo';">
+                <h1>GameStudio</h1>
+            </a>
+            <nav>
+                <ul>
+                    <li class="btn-login" id="login-status">
+                        <a href="#" id="login-link">Login</a>
+                        <span id="user-greeting"></span>
+                        <a href="#" id="logout-button">Sair</a>
+                    </li>
+                    <li class="cart-icon-container">
+                        <i class="fas fa-shopping-cart" id="cart-icon"></i>
+                        <span id="cart-count">0</span>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        <div id="cart-popup" class="popup">
+            <div class="popup-header">
+                <h3>Seu Carrinho</h3>
+                <button id="close-cart" class="close-btn">&times;</button>
+            </div>
+            <div id="cart-items">
+                <p id="empty-cart-message" class="empty-message">Seu carrinho está vazio.</p>
+            </div>
+            <div class="cart-footer">
+                <p>Total: <span id="cart-total">R$ 0,00</span></p>
+                <button class="btn-checkout">Finalizar Compra</button>
+            </div>
+        </div>
+        
+        <div id="library-popup" class="popup">
+            <div class="popup-header">
+                <h3>Sua Biblioteca</h3>
+                <button id="close-library" class="close-btn">&times;</button>
+            </div>
+            <div id="library-items">
+                <p id="empty-library-message" class="empty-message">Sua biblioteca está vazia.</p>
+            </div>
+        </div>
+
+        <section id="home" class="banner">
+            <img src="https://i1.sndcdn.com/visuals-000117635639-WrrdRF-t1240x260.jpg" alt="Banner de jogos">
+            <div class="banner-content">
+                <h2>Descubra seu próximo jogo favorito.</h2>
+                <p>Os melhores jogos, promoções e uma comunidade vibrante.</p>
+            </div>
+        </section>
+
+        <section id="catalogo">
+            <div class="container">
+                <h2>Catálogo de Jogos</h2>
+                <p>Explore um universo vasto, desde os títulos mais aguardados até pérolas independentes.</p>
+                <div class="games-grid">
+                    <div class="game-card">
+                        <img src="https://image.api.playstation.com/gs2-sec/appkgo/prod/CUSA08519_00/12/i_3da1cf7c41dc7652f9b639e1680d96436773658668c7dc3930c441291095713b/i/icon0.png" alt="Capa do Jogo Red Dead Redemption 2">
+                        <h3>Red Dead Redemption 2</h3>
+                        <p class="price" data-price="59.99">R$ 59,99</p>
+                        <button class="btn-add">Adicionar ao Carrinho</button>
+                    </div>
+                    
+                    <div class="game-card">
+                        <img src="https://static.cdprojektred.com/cms.cdprojektred.com/crystal-news/f783a9404b08a8f2670f4d9d633b483a9c412e20.png" alt="Capa do Jogo The Witcher 3">
+                        <h3>The Witcher 3</h3>
+                        <p class="price" data-price="89.99">R$ 89,99</p>
+                        <button class="btn-add">Adicionar ao Carrinho</button>
+                    </div>
+
+                    <div class="game-card">
+                        <img src="https://upload.wikimedia.org/wikipedia/pt/thumb/5/5a/Hogwarts_Legacy_capa.jpeg/330px-Hogwarts_Legacy_capa.jpeg" alt="Capa do Jogo Hogwarts Legacy">
+                        <h3>Hogwarts Legacy</h3>
+                        <p class="price" data-price="249.99">R$ 249,99</p>
+                        <button class="btn-add">Adicionar ao Carrinho</button>
+                    </div>
+                    
+                    <div class="game-card">
+                        <img src="https://image.api.playstation.com/vulcan/ap/rnd/202503/2520/f3c135f8ebdc50b782c6f5f02b27130b499e22847f05aee6.png" alt="Capa do Jogo EA Sports FC 25">
+                        <h3>EA Sports FC 25</h3>
+                        <p class="price" data-price="359.99">R$ 359,99</p>
+                        <button class="btn-add">Adicionar ao Carrinho</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <section id="game-detail-page">
+            <div class="container">
+                <div class="game-title-bar">
+                    <h2 id="detail-game-title">Nome do Jogo</h2>
+                    <button id="back-to-home-btn"><i class="fas fa-arrow-left"></i> Voltar à Loja</button>
+                </div>
+                
+                <div id="game-detail-content">
+                    </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2025 GameStudio. Todos os direitos reservados.</p>
+        </div>
+    </footer>
+
+    <div id="login-popup" class="hidden-popup">
+        <div class="login-content">
+            <span id="close-login">&times;</span>
+            <h2>Login</h2>
+            <form id="login-form">
+                <label for="username">Usuário</label>
+                <input type="text" id="username" name="username" required>
+                <label for="password">Senha</label>
+                <input type="password" id="password" name="password">
+                <button type="submit" class="btn-submit">Entrar</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        window.onload = function() {
+            console.log('Bem-vindo ao GameStudio!');
+            
+            // --- Variáveis de Controle ---
+            let isLoggedIn = false;
+            let cart = [];
+            let library = [];
+
+            // --- Seletores de Elementos ---
+            const mainSections = document.querySelectorAll('main > section:not(#game-detail-page)');
+            const gameDetailPage = document.getElementById('game-detail-page');
+            const gameDetailContent = document.getElementById('game-detail-content');
+            const detailGameTitle = document.getElementById('detail-game-title');
+            const backToHomeBtn = document.getElementById('back-to-home-btn');
+
+            const cartIcon = document.getElementById('cart-icon');
+            const cartPopup = document.getElementById('cart-popup');
+            const closeCartBtn = document.getElementById('close-cart');
+            const cartItemsContainer = document.getElementById('cart-items');
+            const cartTotalElement = document.getElementById('cart-total');
+            const cartCountElement = document.getElementById('cart-count');
+            const emptyCartMessage = document.getElementById('empty-cart-message');
+
+            const libraryPopup = document.getElementById('library-popup');
+            const closeLibraryBtn = document.getElementById('close-library');
+            const libraryItemsContainer = document.getElementById('library-items');
+            const emptyLibraryMessage = document.getElementById('empty-library-message');
+
+            const loginLink = document.getElementById('login-link');
+            const loginPopup = document.getElementById('login-popup');
+            const closeLoginBtn = document.getElementById('close-login');
+            const loginForm = document.getElementById('login-form');
+            const userGreeting = document.getElementById('user-greeting');
+            const logoutButton = document.getElementById('logout-button');
+            const allAddButtons = document.querySelectorAll('.btn-add');
+
+            // --- Banco de Dados dos Jogos (Atualizado) ---
+            const gameDetailsMap = {
+                "red dead redemption 2": {
+                    description: "Uma épica aventura em mundo aberto ambientada no coração selvagem da América. Jogue como Arthur Morgan, um fora da lei em fuga, e lute pela sobrevivência. O mundo é vasto e cheio de vida, oferecendo centenas de horas de conteúdo.",
+                    trailerUrl: "https://www.youtube.com/embed/gmA6MrX81z4?si=S4RnqJSMx1vcTaI-", 
+                    dev: "Rockstar Games", release: "26 de Outubro, 2018",
+                    requirements: {
+                        min: { os: "Windows 7 SP1", cpu: "Intel Core i5-2500K", ram: "8 GB", gpu: "GTX 770 2GB", storage: "150 GB" },
+                        rec: { os: "Windows 10", cpu: "Intel Core i7-4770K", ram: "12 GB", gpu: "GTX 1060 6GB", storage: "150 GB SSD" }
+                    }
+                },
+                "the witcher 3": {
+                    description: "Um RPG de mundo aberto guiado pela história, ambientado em um universo de fantasia visualmente deslumbrante cheio de escolhas morais significativas. Você é Geralt de Rívia, um caçador de monstros profissional.",
+                    trailerUrl: "https://www.youtube.com/embed/c0i88t0Kacs?si=RyJgcyOEF4aRBDBf",
+                    dev: "CD Projekt Red", release: "19 de Maio, 2015",
+                    requirements: {
+                        min: { os: "Windows 7/8/10 (64bit)", cpu: "i5-2500K 3.3GHz", ram: "6 GB", gpu: "GTX 660", storage: "50 GB" },
+                        rec: { os: "Windows 10/11 (64bit)", cpu: "i7 3770 3.4GHz", ram: "8 GB", gpu: "GTX 770", storage: "50 GB SSD" }
+                    }
+                },
+                "hogwarts legacy": {
+                    description: "Hogwarts Legacy é um RPG de ação imersivo em mundo aberto ambientado no universo dos livros de Harry Potter. Explore locais novos e familiares, descubra animais fantásticos, personalize seu personagem, prepare poções e domine feitiços.",
+                    trailerUrl: "https://www.youtube.com/embed/1O6Qstncpnc?si=mKgaFbqzD3AhM66w",
+                    dev: "Avalanche Software", release: "10 de Fevereiro, 2023",
+                    requirements: {
+                        min: { os: "Windows 10 (64bit)", cpu: "Intel Core i5-6600", ram: "16 GB", gpu: "GTX 960 4GB", storage: "85 GB SSD" },
+                        rec: { os: "Windows 10 (64bit)", cpu: "Intel Core i7-8700", ram: "16 GB", gpu: "RTX 2060 SUPER", storage: "85 GB SSD" }
+                    }
+                },
+                "ea sports fc 25": {
+                    description: "Viva a emoção do esporte mais popular do mundo com EA SPORTS FC™ 25. Com realismo aprimorado pela tecnologia HyperMotionV, modos de jogo expandidos e mais de 19.000 atletas licenciados, esta é a experiência de futebol mais autêntica de todas.",
+                    trailerUrl: "https://www.youtube.com/embed/pBM2xyco_Kg?si=1pSaAB5LIIA4AcMF", // Usando trailer do FC 24 como placeholder
+                    dev: "EA Vancouver & EA Romania", release: "Setembro, 2024",
+                    requirements: {
+                        min: { os: "Windows 10 (64bit)", cpu: "Intel Core i5-6600k", ram: "8 GB", gpu: "GTX 1050 Ti 4GB", storage: "100 GB" },
+                        rec: { os: "Windows 10/11 (64bit)", cpu: "Intel Core i7 6700k", ram: "12 GB", gpu: "RTX 2060", storage: "100 GB SSD" }
+                    }
+                }
+            };
+
+            // --- Funções Auxiliares ---
+            function playBellSound() {
+                if (typeof Tone !== 'undefined') {
+                    const synth = new Tone.Synth({
+                        oscillator: { type: "triangle" },
+                        envelope: { attack: 0.005, decay: 0.1, sustain: 0, release: 0.1 }
+                    }).toDestination();
+                    synth.triggerAttackRelease("C4", "8n");
+                }
+            }
+
+            function animateCartIcon() {
+                cartIcon.classList.add('cart-shake');
+                cartIcon.addEventListener('animationend', () => cartIcon.classList.remove('cart-shake'), { once: true });
+            }
+
+            function updateCart() {
+                cartItemsContainer.innerHTML = '';
+                let total = 0;
+                if (cart.length === 0) {
+                    emptyCartMessage.style.display = 'block';
+                } else {
+                    emptyCartMessage.style.display = 'none';
+                    cart.forEach((item, index) => {
+                        const itemElement = document.createElement('div');
+                        itemElement.classList.add('item', 'cart-item');
+                        itemElement.innerHTML = `<p>${item.name} - R$ ${item.price.toFixed(2).replace('.', ',')}</p><button class="remove-item" data-index="${index}">&times;</button>`;
+                        cartItemsContainer.appendChild(itemElement);
+                        total += item.price;
+                    });
+                }
+                cartTotalElement.textContent = `R$ ${total.toFixed(2).replace('.', ',')}`;
+                cartCountElement.textContent = cart.length;
+            }
+
+            function updateLibrary() {
+                libraryItemsContainer.innerHTML = '';
+                if (library.length === 0) {
+                    emptyLibraryMessage.style.display = 'block';
+                } else {
+                    emptyLibraryMessage.style.display = 'none';
+                    library.forEach(item => {
+                        const itemElement = document.createElement('div');
+                        itemElement.classList.add('item', 'library-item');
+                        itemElement.innerHTML = `<p>${item.name}</p>`;
+                        libraryItemsContainer.appendChild(itemElement);
+                    });
+                }
+            }
+            
+            // --- Lógica de Navegação ---
+            function showGameDetail(gameData) {
+                mainSections.forEach(section => section.style.display = 'none');
+                gameDetailPage.style.display = 'block';
+                gameDetailPage.classList.add('active');
+                updateGameDetailContent(gameData);
+                window.scrollTo(0, 0);
+            }
+            
+            function showMainPage() {
+                gameDetailPage.style.display = 'none';
+                gameDetailPage.classList.remove('active');
+                mainSections.forEach(section => section.style.display = 'block');
+                window.scrollTo(0, 0);
+            }
+            
+            backToHomeBtn.addEventListener('click', showMainPage);
+
+            // --- Lógica de Conteúdo da Página de Detalhes ---
+            function updateGameDetailContent(gameData) {
+                const details = gameDetailsMap[gameData.name.toLowerCase()] || {};
+                detailGameTitle.textContent = gameData.name;
+
+                const isGameInLibrary = library.some(item => item.name.toLowerCase() === gameData.name.toLowerCase());
+                const btnClass = isGameInLibrary ? 'btn-add in-library' : 'btn-add';
+                const btnText = isGameInLibrary ? 'Está na Biblioteca' : 'Comprar ' + gameData.name;
+                const btnDisabled = isGameInLibrary || !isLoggedIn ? 'disabled' : '';
+
+                gameDetailContent.innerHTML = `
+                    <div class="game-content-layout">
+                        <div class="game-media-section">
+                            ${details.trailerUrl ? `
+                            <div class="video-container">
+                                <iframe src="${details.trailerUrl}?autoplay=0" allowfullscreen></iframe>
+                            </div>` : 
+                            `<div class="main-cover-image"><img src="${gameData.imageUrl}" alt="Capa de ${gameData.name}"></div>`}
+                            
+                            <div class="game-description"><h3>Sobre o Jogo</h3><p>${details.description || 'Descrição não disponível.'}</p></div>
+                            
+                            <div class="requirements">
+                                <h3>Requisitos de Sistema</h3>
+                                <div class="requirements-grid">
+                                    <div class="req-block"><h4>Mínimo</h4>
+                                        <p><strong>SO:</strong> ${details.requirements?.min?.os || 'N/A'}</p>
+                                        <p><strong>CPU:</strong> ${details.requirements?.min?.cpu || 'N/A'}</p>
+                                        <p><strong>RAM:</strong> ${details.requirements?.min?.ram || 'N/A'}</p>
+                                        <p><strong>GPU:</strong> ${details.requirements?.min?.gpu || 'N/A'}</p>
+                                        <p><strong>Armazenamento:</strong> ${details.requirements?.min?.storage || 'N/A'}</p>
+                                    </div>
+                                    <div class="req-block"><h4>Recomendado</h4>
+                                        <p><strong>SO:</strong> ${details.requirements?.rec?.os || 'N/A'}</p>
+                                        <p><strong>CPU:</strong> ${details.requirements?.rec?.cpu || 'N/A'}</p>
+                                        <p><strong>RAM:</strong> ${details.requirements?.rec?.ram || 'N/A'}</p>
+                                        <p><strong>GPU:</strong> ${details.requirements?.rec?.gpu || 'N/A'}</p>
+                                        <p><strong>Armazenamento:</strong> ${details.requirements?.rec?.storage || 'N/A'}</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="game-sidebar">
+                            <div class="purchase-box">
+                                <h4>Comprar ${gameData.name}</h4>
+                                <span class="price-display">R$ ${gameData.price.toFixed(2).replace('.', ',')}</span>
+                                <button class="${btnClass}" ${btnDisabled} id="detail-add-to-cart-btn" data-name="${gameData.name}" data-price="${gameData.price}">${btnText}</button>
+                            </div>
+                            <div class="info-box">
+                                <p><strong>Desenvolvedor:</strong> ${details.dev || 'N/A'}</p>
+                                <p><strong>Data de Lançamento:</strong> ${details.release || 'N/A'}</p>
+                            </div>
+                        </div>
+                    </div>`;
+
+                const detailAddBtn = document.getElementById('detail-add-to-cart-btn');
+                if (detailAddBtn && !isGameInLibrary) {
+                    detailAddBtn.addEventListener('click', () => {
+                        const gameToAdd = { name: detailAddBtn.dataset.name, price: parseFloat(detailAddBtn.dataset.price) };
+                        if (!cart.some(item => item.name === gameToAdd.name)) {
+                            cart.push(gameToAdd);
+                            updateCart();
+                            animateCartIcon();
+                            playBellSound();
+                        }
+                    });
+                }
+            }
+
+            // --- Eventos Principais ---
+            document.querySelectorAll('.game-card img').forEach(img => {
+                img.addEventListener('click', (e) => {
+                    const card = e.target.closest('.game-card');
+                    const gameData = {
+                        name: card.querySelector('h3').textContent.trim(),
+                        price: parseFloat(card.querySelector('.price').dataset.price),
+                        imageUrl: e.target.src,
+                    };
+                    showGameDetail(gameData);
+                });
+            });
+
+            allAddButtons.forEach(button => {
+                button.addEventListener('click', (e) => {
+                    if (!isLoggedIn) return;
+                    const card = e.target.closest('.game-card');
+                    const game = {
+                        name: card.querySelector('h3').textContent.trim(),
+                        price: parseFloat(card.querySelector('.price').dataset.price)
+                    };
+                    if (!cart.some(item => item.name === game.name)) {
+                        cart.push(game);
+                        updateCart();
+                        animateCartIcon();
+                        playBellSound();
+                    }
+                });
+            });
+
+            cartItemsContainer.addEventListener('click', (e) => {
+                if (e.target.classList.contains('remove-item')) {
+                    cart.splice(e.target.dataset.index, 1);
+                    updateCart();
+                }
+            });
+            
+            cartIcon.addEventListener('click', () => cartPopup.classList.toggle('visible'));
+            closeCartBtn.addEventListener('click', () => cartPopup.classList.remove('visible'));
+            
+            // Evento para o link da biblioteca (mesmo que não esteja visível, a lógica pode ser mantida)
+            document.querySelector('header').addEventListener('click', (e) => {
+                if (e.target.textContent === "Biblioteca") { // Uma forma de manter o acesso se necessário
+                    e.preventDefault();
+                    updateLibrary();
+                    libraryPopup.classList.toggle('visible');
+                }
+            });
+
+            closeLibraryBtn.addEventListener('click', () => libraryPopup.classList.remove('visible'));
+
+            document.querySelector('.btn-checkout').addEventListener('click', () => {
+                if (cart.length > 0) {
+                    cart.forEach(game => {
+                        if (!library.some(item => item.name.toLowerCase() === game.name.toLowerCase())) {
+                            library.push(game);
+                        }
+                    });
+                    cart = [];
+                    updateCart();
+                    updateLibrary();
+                    toggleAddButtonsState(isLoggedIn); // Atualiza os botões
+                    playBellSound();
+                    alert('Compra finalizada com sucesso! Seus jogos estão na biblioteca.');
+                }
+            });
+
+            // --- Lógica de Login (Simplificada) ---
+            function toggleAddButtonsState(loggedIn) {
+                allAddButtons.forEach(button => {
+                    const gameName = button.closest('.game-card').querySelector('h3').textContent.trim();
+                    const isGameInLibrary = library.some(item => item.name.trim().toLowerCase() === gameName.toLowerCase());
+
+                    if (isGameInLibrary) {
+                        button.textContent = 'Na Biblioteca';
+                        button.disabled = true;
+                        button.classList.add('in-library');
+                    } else if (loggedIn) {
+                        button.textContent = 'Adicionar ao Carrinho';
+                        button.disabled = false;
+                        button.classList.remove('in-library');
+                    } else {
+                        button.textContent = 'Faça Login para Comprar';
+                        button.disabled = true;
+                        button.classList.remove('in-library');
+                    }
+                });
+            }
+
+            function updateLoginStatus(username) {
+                isLoggedIn = !!username;
+                userGreeting.textContent = username ? `Olá, ${username}!` : '';
+                userGreeting.classList.toggle('active', isLoggedIn);
+                loginLink.style.display = isLoggedIn ? 'none' : 'block';
+                logoutButton.style.display = isLoggedIn ? 'block' : 'none';
+                toggleAddButtonsState(isLoggedIn);
+            }
+            
+            loginLink.addEventListener('click', (e) => { e.preventDefault(); loginPopup.classList.remove('hidden-popup'); });
+            closeLoginBtn.addEventListener('click', () => loginPopup.classList.add('hidden-popup'));
+            logoutButton.addEventListener('click', (e) => { e.preventDefault(); updateLoginStatus(null); });
+
+            loginForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const username = e.target.username.value;
+                if (username) { // Validação simplificada: basta ter um nome de usuário
+                    loginPopup.classList.add('hidden-popup');
+                    updateLoginStatus(username);
+                } else {
+                    alert('Por favor, insira um nome de usuário.');
+                }
+            });
+            
+            // --- Inicialização ---
+            updateLoginStatus(null); // Estado inicial (deslogado)
+            
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('visible');
+                        observer.unobserve(entry.target);
+                    }
+                });
+            }, { threshold: 0.2 });
+
+            document.querySelectorAll('main > section').forEach(section => {
+                section.classList.add('hidden');
+                observer.observe(section);
+            });
+        };
+    </script>
+</body>
+</html>
